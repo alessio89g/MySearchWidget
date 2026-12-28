@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.16.11 — 2026-12-28
+
+### English
+
+- The search placeholder stays visible until you type the first character. It returns when you clear the field, tap outside the widget and keyboard, or press Back.
+
+### Italiano
+
+- Il testo a riposo resta visibile fino al primo carattere digitato. Ricompare se svuoti il campo, tocchi fuori dal widget e dalla tastiera o premi Indietro.
+
 ## 1.16.10 — 2026-11-10
 
 ### English

@@ -145,7 +145,12 @@ class InputActivity:Activity() {
    val engine=repo.engine(ModeSettings.resolve(config,config.theme=="dark").engineId)
    val darkEngine=repo.engine(ModeSettings.resolve(config,true).engineId)
    ensureActive()
-   // Reuse the two frames while idle: no rendering or repository reads on each blink.
+   if(session.text.isEmpty()) {
+    // Restore the placeholder, including its optional launcher-owned cursor.
+    manager.updateAppWidget(id,SearchWidget.views(this@InputActivity,id,config,size.width,availableHeight=size.availableHeight,engine=engine,darkEngine=darkEngine))
+    return@launch
+   }
+   // Reuse the two frames during typing: no rendering or repository reads on each blink.
    val visible=SearchWidget.views(this@InputActivity,id,config,size.width,session,size.availableHeight,engine,darkEngine)
    val hidden=SearchWidget.views(this@InputActivity,id,config,size.width,session.copy(cursorVisible=false),size.availableHeight,engine,darkEngine)
    var show=true
