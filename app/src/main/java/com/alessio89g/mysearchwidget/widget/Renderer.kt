@@ -19,7 +19,9 @@ import com.alessio89g.mysearchwidget.data.*
 import com.alessio89g.mysearchwidget.icons.IconCatalog
 import kotlin.math.*
 
-data class SessionText(val text:String,val cursor:Int=text.length,val editing:Boolean=true,val cursorVisible:Boolean=true,val scrollOffset:Float?=null,val editorPaint:TextPaint?=null,val editorScale:Float=1f)
+data class SessionText(val text:String,val cursor:Int=text.length,val editing:Boolean=true,val cursorVisible:Boolean=true,val scrollOffset:Float?=null,val editorPaint:TextPaint?=null,val editorScale:Float=1f,val savedDraft:Boolean=false,val selectionEnd:Int=cursor) {
+ val hasSelection get()=cursor!=selectionEnd
+}
 object Renderer {
  fun cursorColor(context:Context,config:WidgetConfig,idle:Boolean):Int {
   val dark=dark(context,config)
@@ -112,10 +114,45 @@ object Renderer {
   canvas.save();canvas.clipRect(dimensions.textLeft,dimensions.textTop,end,dimensions.textBottom)
   canvas.translate(start-shift,dimensions.textCenterY-layout.height/(2f*metricScale))
   canvas.scale(1f/metricScale,1f/metricScale)
+  if(session?.savedDraft==true && session.hasSelection) {
+   val selection=Path()
+   val endOffset=session.selectionEnd.coerceIn(0,text.length)
+   layout.getSelectionPath(min(cursor,endOffset),max(cursor,endOffset),selection)
+   canvas.drawPath(selection,Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    color=cursorColor(context,c,false)
+    alpha=85
+   })
+  }
   layout.draw(canvas)
   if(idle && idleCaret)canvas.drawRect(-caretGap,0f,-caretGap+dimensions.textScale,layout.height.toFloat(),Paint(3).apply {color=cursorColor(context,c,true)})
-  if(session?.editing==true && session.cursorVisible)canvas.drawRect(advance,0f,advance+dimensions.textScale*metricScale,layout.height.toFloat(),Paint(3).apply {color=cursorColor(context,c,false)})
+  if(session?.editing==true && session.cursorVisible && !session.hasSelection) {
+   val caret=if(session.savedDraft){
+    val visibleAdvance=(advance/metricScale-shift).coerceIn(0f,(available-dimensions.textScale).coerceAtLeast(0f))
+    (visibleAdvance+shift)*metricScale
+   } else advance
+   canvas.drawRect(caret,0f,caret+dimensions.textScale*metricScale,layout.height.toFloat(),Paint(3).apply {color=cursorColor(context,c,false)})
+  }
   canvas.restore()
+  if(session?.savedDraft==true && (c.idleCursor || session.hasSelection)) {
+   val radius=(4f*dimensions.textScale).coerceAtMost(min(width.toFloat(),dimensions.height)/2f)
+   val y=(dimensions.textCenterY+layout.height/(2f*metricScale)+radius).coerceIn(radius,dimensions.height-radius)
+   val handlePaint=Paint(Paint.ANTI_ALIAS_FLAG).apply {color=cursorColor(context,c,false)}
+   fun drawHandle(horizontal:Float) {
+    val position=start+horizontal/metricScale-shift
+    if(session.hasSelection && position !in start..end)return
+    val x=position.coerceIn(start,end.coerceAtLeast(start)).coerceIn(radius,width-radius)
+    val handle=Path().apply {
+     moveTo(x,y-radius*1.6f)
+     lineTo(x-radius*.8f,y-radius*.3f)
+     lineTo(x+radius*.8f,y-radius*.3f)
+     close()
+    }
+    canvas.drawPath(handle,handlePaint)
+    canvas.drawCircle(x,y,radius,handlePaint)
+   }
+   drawHandle(advance)
+   if(session.hasSelection)drawHandle(layout.getPrimaryHorizontal(session.selectionEnd.coerceIn(0,text.length)))
+  }
   }
   for(layer in c.visibleLayers())when(layer) {
    "outer"->surface(c.outer,dimensions.outer.rect(),outer)

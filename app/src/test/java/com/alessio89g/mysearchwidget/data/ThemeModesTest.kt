@@ -128,4 +128,15 @@ class ThemeModesTest {
   assertFalse(ModeSettings.resolve(edited,false).openTypedUrls)
   assertTrue(ModeSettings.resolve(edited,true).openTypedUrls)
  }
+ @Test fun searchDraftDefaultsOffAndRespectsLightDarkLink() {
+  val initial=WidgetConfig()
+  assertFalse(ModeSettings.resolve(initial,false).keepSearchDraft)
+  assertFalse(ModeSettings.resolve(initial,true).keepSearchDraft)
+  val shared=ModeSettings.edit(initial,initial.copy(keepSearchDraft=true),false)
+  assertTrue(ModeSettings.resolve(shared,true).keepSearchDraft)
+  val separated=ModeSettings.toggle(shared,"search.draft",true,false)
+  val darkOff=ModeSettings.edit(separated,ModeSettings.resolve(separated,true).copy(keepSearchDraft=false),true)
+  assertTrue(ModeSettings.resolve(darkOff,false).keepSearchDraft)
+  assertFalse(ModeSettings.resolve(darkOff,true).keepSearchDraft)
+ }
 }

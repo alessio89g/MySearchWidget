@@ -26,6 +26,7 @@ class InputActivity:Activity() {
  private var config=WidgetConfig()
  private var redraw:Job?=null
  private var ready=false
+ private var submitted=false
  private var active=false
  private var pixelsPerDesignUnit:Float?=null
  private lateinit var editor:EditText
@@ -83,6 +84,11 @@ class InputActivity:Activity() {
    }
    handle.setColor(Renderer.cursorColor(this@InputActivity,config,false))
    placeTouchEditor()
+   if(config.keepSearchDraft)SearchDraft.load(this@InputActivity,id)?.let {draft->
+    editor.setText(draft.text)
+    editor.setSelection(draft.cursor,draft.selectionEnd)
+    editor.post { editor.bringPointIntoView(draft.selectionEnd) }
+   }
    ready=true
    editor.requestFocus();editor.post { showKeyboard() };publish()
   }
@@ -136,7 +142,8 @@ class InputActivity:Activity() {
   if(::handle.isInitialized)handle.invalidate()
   redraw?.cancel()
   if(!ready || !active || !hasWindowFocus())return
-  val session=SessionText(editor.text.toString(),editor.selectionStart.coerceAtLeast(0),scrollOffset=pixelsPerDesignUnit?.let {editor.scrollX/it},editorPaint=pixelsPerDesignUnit?.let {android.text.TextPaint(editor.paint)},editorScale=pixelsPerDesignUnit ?: 1f)
+  saveDraft()
+  val session=SessionText(editor.text.toString(),editor.selectionStart.coerceAtLeast(0),scrollOffset=pixelsPerDesignUnit?.let {editor.scrollX/it},editorPaint=pixelsPerDesignUnit?.let {android.text.TextPaint(editor.paint)},editorScale=pixelsPerDesignUnit ?: 1f,selectionEnd=editor.selectionEnd.coerceAtLeast(0))
   redraw=scope.launch {
    delay(16)
    val manager=AppWidgetManager.getInstance(this@InputActivity)
@@ -165,18 +172,30 @@ class InputActivity:Activity() {
   val query=editor.text.toString().trim();if(query.isEmpty())return
   val url=if(config.openTypedUrls) typedWebUrl(query) else null
   if(url!=null) {
-   Actions.openSearch(this,url)
-   finish()
+   if(Actions.openSearch(this,url)){submitted=true;finish()}
    return
   }
   scope.launch {
    val engine=Repository(this@InputActivity).engine(config.engineId)
    runCatching { Validation.engine(engine);Actions.openSearch(this@InputActivity,engine.template.replace("%s",android.net.Uri.encode(query))) }
+    .onSuccess {if(it){submitted=true;finish()}}
     .onFailure { Toast.makeText(this@InputActivity,tr(R.string.operation_failed,errorText(it)),Toast.LENGTH_LONG).show() }
-   finish()
   }
  }
- override fun onPause(){active=false;redraw?.cancel();super.onPause();finish()}
+ private fun saveDraft() {
+  if(!ready || !config.keepSearchDraft)return
+  val text=editor.text.toString()
+  val cursor=editor.selectionStart.coerceIn(0,text.length)
+  val scroll=pixelsPerDesignUnit?.let {editor.scrollX/it} ?: 0f
+  SearchDraft.save(this,id,if(submitted) null else SearchDraft(text,cursor,scroll,editor.selectionEnd.coerceIn(0,text.length)))
+ }
+ override fun onPause() {
+  active=false
+  redraw?.cancel()
+  saveDraft()
+  super.onPause()
+  finish()
+ }
  override fun onDestroy() {
   scope.cancel()
   // One final, bounded update; no worker/service survives the input session.

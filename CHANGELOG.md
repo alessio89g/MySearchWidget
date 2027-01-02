@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.16.12 — 2027-01-02
+
+### English
+
+- Optionally keep unfinished searches on the widget, including the cursor position or selected text, when you close the keyboard, lock the screen, or restart the device.
+
+### Italiano
+
+- Puoi mantenere le ricerche non ancora avviate sul widget, con la posizione del cursore o il testo selezionato, anche quando chiudi la tastiera, blocchi lo schermo o riavvii il dispositivo.
+
 ## 1.16.11 — 2026-12-28
 
 ### English

@@ -20,6 +20,7 @@
   <package android:name="com.android.chrome"/><package android:name="com.google.android.apps.bard"/><package android:name="com.google.android.apps.translate"/>
  </queries>
  <uses-permission android:name="android.permission.VIBRATE"/>
+ <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
  <application android:name=".i18n.WidgetApplication" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:theme="@style/AppTheme" android:allowBackup="false" android:supportsRtl="true">
   <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.updates" android:exported="false" android:grantUriPermissions="true">
    <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths"/>
@@ -34,7 +35,7 @@
   <activity android:name=".overlay.InputActivity" android:theme="@style/InputTheme" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:windowSoftInputMode="adjustNothing|stateAlwaysVisible"/>
   <activity android:name=".overlay.ActionActivity" android:theme="@style/GestureTheme" android:exported="false" android:excludeFromRecents="true" android:taskAffinity=""/>
   <receiver android:name=".widget.SearchWidget" android:exported="false">
-   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.WALLPAPER_CHANGED"/></intent-filter>
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.WALLPAPER_CHANGED"/><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
    <meta-data android:name="android.appwidget.provider" android:resource="@xml/search_widget"/>
   </receiver>
  </application>

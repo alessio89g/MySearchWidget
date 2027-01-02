@@ -63,7 +63,10 @@ class Repository(private val context: Context) {
   require(id>0);Validation.config(c)
   context.store.edit { it[stringPreferencesKey("widget_$id")]=Catalog.json.encodeToString(c);it[hiddenKey]=it[hiddenKey].orEmpty()-id.toString() }
  }
- suspend fun remove(id: Int) { context.store.edit { it.remove(stringPreferencesKey("widget_$id"));it[hiddenKey]=it[hiddenKey].orEmpty()-id.toString() } }
+ suspend fun remove(id: Int) {
+  SearchDraft.save(context,id,null)
+  context.store.edit { it.remove(stringPreferencesKey("widget_$id"));it[hiddenKey]=it[hiddenKey].orEmpty()-id.toString() }
+ }
  suspend fun engines(): List<Engine> = Catalog.engines + customEngines()
  private suspend fun customEngines(): List<Engine> = context.store.data.first()[enginesKey]?.let { Catalog.json.decodeFromString(it) } ?: emptyList()
  suspend fun engine(id: String): Engine = engines().firstOrNull { it.id==id } ?: Catalog.engines.first()

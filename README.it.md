@@ -46,7 +46,9 @@ Quando scegli un’app o una scorciatoia, **Icona per questa azione** permette d
 
 **Ricerca.** Per il testo sono disponibili font importabili, dimensione, peso, grassetto, corsivo, sottolineatura, barrato, colori e gradienti. Puoi formattare singole porzioni del testo a riposo con l’editor visuale o **BBCode**; lo stile della query si applica invece a tutto il testo digitato.
 
-Il cursore lampeggia durante la digitazione. Puoi spostarlo con la maniglia o la tastiera, tenere premuto per selezionare il testo o toccare fuori dal campo per annullare. In **Ricerca → Campo di ricerca** puoi attivare il lampeggio del cursore sul testo a riposo (disattivato di default) e scegliere colori separati per i due cursori quando Material You è disattivato. Questi controlli valgono per il campo di ricerca del widget.
+Il cursore lampeggia durante la digitazione. Puoi spostarlo con la maniglia o la tastiera, tenere premuto per selezionare il testo o toccare fuori dal campo per chiuderlo. In **Ricerca → Campo di ricerca** puoi attivare il lampeggio del cursore sul testo a riposo (disattivato di default) e scegliere colori separati per i due cursori quando Material You è disattivato. Questi controlli valgono per il campo di ricerca del widget.
+
+In **Ricerca → Campo di ricerca**, attiva **Mantieni il testo digitato** per conservare sul widget il testo finché non avvii la ricerca o svuoti il campo. La bozza conserva la posizione del cursore o la selezione dopo la chiusura del campo, il blocco dello schermo o il riavvio. Se il lampeggio sul testo a riposo è attivo, anche il cursore della bozza lampeggia nella posizione salvata. L’opzione è disattivata di default, supporta i legami chiaro/scuro e non è disponibile quando l’immissione è affidata all’app Google.
 
 L’anteprima può mostrare un fondo solido o il wallpaper e alternare chiaro/scuro. **Annulla/Ripeti** ripercorre le modifiche. I comandi **Ripristina** agiscono sulle singole opzioni usando i valori predefiniti della versione installata, senza modificare automaticamente i widget già salvati.
 

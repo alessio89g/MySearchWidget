@@ -402,4 +402,6 @@
  <string name="open_typed_urls">Open typed URLs</string>
  <string name="open_typed_urls_help">Open web addresses in your default browser instead of searching for them.</string>
  <string name="open_typed_urls_google_disabled">Turn off Google app search to use this option.</string>
+ <string name="keep_search_draft">Keep unfinished searches</string>
+ <string name="keep_search_draft_help">Keep typed text on this widget until you search or clear the field.</string>
 </resources>

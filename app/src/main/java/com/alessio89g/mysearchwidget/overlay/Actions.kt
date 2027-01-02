@@ -14,12 +14,14 @@ import com.alessio89g.mysearchwidget.data.*
 object Actions {
  const val GOOGLE="com.google.android.googlequicksearchbox"
  private fun start(a:Activity,i:Intent):Boolean=runCatching { a.startActivity(i);true }.getOrDefault(false)
- fun openSearch(a:Activity,url:String) {
+ fun openSearch(a:Activity,url:String):Boolean {
   // Selector limits resolution to browser activities while leaving package unset.
   // Plain ACTION_VIEW of google.com may otherwise be claimed by the Google app.
   val i=Intent(Intent.ACTION_VIEW,Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
   i.selector=Intent(Intent.ACTION_VIEW,Uri.parse("https://")).addCategory(Intent.CATEGORY_BROWSABLE)
-  if(!start(a,i)) Toast.makeText(a,tr(R.string.install_browser),Toast.LENGTH_LONG).show()
+  if(start(a,i))return true
+  Toast.makeText(a,tr(R.string.install_browser),Toast.LENGTH_LONG).show()
+  return false
  }
  // Public Google SearchIntents contract: no query means activate the search UI.
  fun googleInputIntents()=listOf(

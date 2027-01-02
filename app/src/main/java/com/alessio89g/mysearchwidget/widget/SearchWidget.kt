@@ -24,6 +24,9 @@ class SearchWidget:AppWidgetProvider() {
     update(context,id)
    }
   }
+  if(intent.action==Intent.ACTION_BOOT_COMPLETED)work {
+   ids(context).filter {SearchDraft.load(context,it)!=null}.forEach {update(context,it)}
+  }
   if(intent.action in listOf(Intent.ACTION_WALLPAPER_CHANGED,Intent.ACTION_MY_PACKAGE_REPLACED))work { ids(context).forEach { update(context,it) } }
  }
  override fun onUpdate(context:Context,manager:AppWidgetManager,ids:IntArray) { work { ids.forEach { update(context,it) } } }
@@ -42,7 +45,9 @@ class SearchWidget:AppWidgetProvider() {
    val size=WidgetViewport.from(context,options)
    val actual=size.width
    val config=c ?: Repository(context).let {if(WidgetViewport.hasAllocation(options))it.anchorWidth(id,actual) else it.config(id)}
-   manager.updateAppWidget(id,views(context,id,config,actual,text,size.availableHeight,Repository(context).engine(ModeSettings.resolve(config,config.theme=="dark").engineId),Repository(context).engine(ModeSettings.resolve(config,true).engineId)))
+   val draft=if(text==null)SearchDraft.load(context,id) else null
+   val renderedText=text ?: draft?.let {SessionText(it.text,it.cursor,cursorVisible=false,scrollOffset=it.scroll,savedDraft=true,selectionEnd=it.selectionEnd)}
+   manager.updateAppWidget(id,views(context,id,config,actual,renderedText,size.availableHeight,Repository(context).engine(ModeSettings.resolve(config,config.theme=="dark").engineId),Repository(context).engine(ModeSettings.resolve(config,true).engineId)))
   }
   fun views(context:Context,id:Int,config:WidgetConfig,width:Int,text:SessionText?=null,availableHeight:Float?=null,engine:Engine?=null,darkEngine:Engine?=engine):RemoteViews {
    if(config.theme=="system" && config.modes.dark.isNotEmpty()) {
@@ -57,7 +62,9 @@ class SearchWidget:AppWidgetProvider() {
    val presentation=WidgetPresentation(resolved,width.coerceIn(180,1000),availableHeight)
    val c=presentation.config
    val designWidth=presentation.designWidth
-   val idle=text==null && c.idleCursor && !c.googleInput
+   val session=text?.takeUnless {it.savedDraft && (!c.keepSearchDraft || c.googleInput)}
+   val draft=session?.savedDraft==true
+   val idle=(session==null || (session.savedDraft && !session.hasSelection)) && c.idleCursor && !c.googleInput
    val rv=RemoteViews(context.packageName,if(idle)R.layout.widget_blink else R.layout.widget)
    val dimensions=ElementLayout(designWidth.toFloat(),c)
    val dp=android.util.TypedValue.COMPLEX_UNIT_DIP
@@ -66,8 +73,8 @@ class SearchWidget:AppWidgetProvider() {
    rv.setViewLayoutWidth(R.id.widget_frame,presentation.width,dp)
    rv.setViewLayoutHeight(R.id.widget_frame,presentation.height,dp)
    val light=if(c.theme=="system")c.copy(theme="light") else c
-   val base=Renderer.render(context,light,designWidth,text,engine,idleCaret=false)
-   val darkBase=if(c.theme=="system")Renderer.render(context,c.copy(theme="dark"),designWidth,text,engine,idleCaret=false) else base
+   val base=Renderer.render(context,light,designWidth,session,engine,idleCaret=false)
+   val darkBase=if(c.theme=="system")Renderer.render(context,c.copy(theme="dark"),designWidth,session,engine,idleCaret=false) else base
    if(c.theme=="system")rv.setIcon(R.id.art,"setImageIcon",Icon.createWithBitmap(base),Icon.createWithBitmap(darkBase))
    else rv.setImageViewBitmap(R.id.art,base)
    if(idle) {
@@ -76,13 +83,15 @@ class SearchWidget:AppWidgetProvider() {
     val density=base.width/designWidth.toFloat()
     val left=kotlin.math.floor(dimensions.textLeft*density).toInt().coerceIn(0,base.width-1)
     val top=kotlin.math.floor(dimensions.textTop*density).toInt().coerceIn(0,base.height-1)
-    val right=kotlin.math.ceil((dimensions.textLeft+dimensions.textScale)*density).toInt().coerceIn(left+1,base.width)
+    val rightEdge=if(draft)dimensions.textRight else dimensions.textLeft+dimensions.textScale
+    val right=kotlin.math.ceil(rightEdge*density).toInt().coerceIn(left+1,base.width)
     val bottom=kotlin.math.ceil(dimensions.textBottom*density).toInt().coerceIn(top+1,base.height)
     fun patch(bitmap:android.graphics.Bitmap)=android.graphics.Bitmap.createBitmap(bitmap,left,top,right-left,bottom-top)
-    val on=patch(Renderer.render(context,light,designWidth,engine=engine,idleCaret=true))
+    val cursorFrame=session?.copy(cursorVisible=true)
+    val on=patch(Renderer.render(context,light,designWidth,cursorFrame,engine,idleCaret=true))
     val off=patch(base)
     if(c.theme=="system") {
-     val darkOn=patch(Renderer.render(context,c.copy(theme="dark"),designWidth,engine=engine,idleCaret=true))
+     val darkOn=patch(Renderer.render(context,c.copy(theme="dark"),designWidth,cursorFrame,engine,idleCaret=true))
      rv.setIcon(R.id.caret_on,"setImageIcon",Icon.createWithBitmap(on),Icon.createWithBitmap(darkOn))
      rv.setIcon(R.id.caret_off,"setImageIcon",Icon.createWithBitmap(off),Icon.createWithBitmap(patch(darkBase)))
     } else {rv.setImageViewBitmap(R.id.caret_on,on);rv.setImageViewBitmap(R.id.caret_off,off)}

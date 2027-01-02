@@ -17,6 +17,15 @@ import com.alessio89g.mysearchwidget.i18n.tr
    ResetOptions(config,listOf(resetOption(R.string.idle_cursor,"idleCursor")),onChange)
   }
  }
+ ModeNotice(listOf("search.draft"))
+ val draftEnabled=!config.googleInput
+ CompositionLocalProvider(LocalControlsEnabled provides draftEnabled) {
+  Column(Modifier.graphicsLayer {alpha=if(draftEnabled)1f else .45f}) {
+   Toggle(tr(R.string.keep_search_draft),config.keepSearchDraft){onChange(config.copy(keepSearchDraft=it))}
+   Text(tr(if(draftEnabled)R.string.keep_search_draft_help else R.string.open_typed_urls_google_disabled),style=MaterialTheme.typography.bodySmall)
+   ResetOptions(config,listOf(resetOption(R.string.keep_search_draft,"keepSearchDraft")),onChange)
+  }
+ }
  if(config.dynamic)Text(tr(R.string.material_notice),style=MaterialTheme.typography.bodySmall)
  for(idle in listOf(true,false)) {
   val label=if(idle)R.string.idle_cursor_color else R.string.query_cursor_color
